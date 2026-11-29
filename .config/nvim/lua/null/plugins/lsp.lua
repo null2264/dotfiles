@@ -375,6 +375,7 @@ return {
                     ["<C-b>"] = cmp.mapping.scroll_docs(-4),
                     ["<C-f>"] = cmp.mapping.scroll_docs(4),
                     ["<A-Space>"] = cmp.mapping.complete(), -- Alt instead of Ctrl because Ctrl+Space is used by IME to switch between input method
+                    ["\u{00A0}"] = cmp.mapping.complete(), -- UK Keyboard sends 'Non-Breaking Space' when you press AltGr+Space
                     ["<C-e>"] = cmp.mapping.abort(),
                     ["<CR>"] = cmp.mapping(function(fallback)
                         if cmp.visible() and not cmp.confirm() then
