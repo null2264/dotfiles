@@ -1,5 +1,7 @@
 keybinding:
   universal:
+    pullFiles: <a-p>
+    pushFiles: p
     executeShellCommand: '<disabled>'
 
 os:
@@ -8,9 +10,13 @@ os:
   editAtLine: '[ -z "$NVIM" ] && (nvim +{{line}} -- {{filename}}) || nvim --server "$NVIM" --remote-expr "v:lua.close_lazygit_and_edit(''{{filename}}'', ''{{line}}'')"'
 
 customCommands:
+  - command: 'git pull --rebase'
+    context: 'global'
+    description: Pull (Rebase)
+    key: P
   - command: 'git commit -m "{{ .Form.Type }}{{if .Form.Scopes}}({{ .Form.Scopes }}){{end}}{{if eq .Form.Breaking `yes`}}!{{end}}: {{ .Form.Description }}"'
     context: files
-    description: commit with commitizen
+    description: Commit with commitizen
     key: C
     prompts:
       - key: Type
