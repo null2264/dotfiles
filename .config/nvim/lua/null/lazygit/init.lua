@@ -18,27 +18,19 @@ local function open_lazygit()
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = "wipe"
 
-  --#region Make it fullscreen if lazygit is launched from cli
-  local is_cli_launch = vim.fn.argc() == 0
-    and vim.api.nvim_buf_get_name(0) == ""
-    and vim.fn.line("$") == 1
-    and vim.fn.getline(1) == ""
-    and #vim.api.nvim_list_wins() == 1
-
-  local width = is_cli_launch and vim.o.columns or math.floor(vim.o.columns * 0.9)
-  local height = is_cli_launch and (vim.o.lines - vim.o.cmdheight) or math.floor(vim.o.lines * 0.9)
-  local row = is_cli_launch and 0 or math.floor((vim.o.lines - height) / 2)
-  local col = is_cli_launch and 0 or math.floor((vim.o.columns - width) / 2)
-  --#endregion
+  local width = math.floor(vim.o.columns * 0.9)
+  local height = math.floor(vim.o.lines * 0.9)
+  local row = math.floor((vim.o.lines - height) / 2)
+  local col = math.floor((vim.o.columns - width) / 2)
 
   lazygit_win = vim.api.nvim_open_win(buf, true, {
     relative = "editor",
+    style = "minimal",
     width = width,
     height = height,
     row = row,
     col = col,
-    style = "minimal",
-    border = is_cli_launch and "none" or "rounded",
+    border = "rounded",
   })
 
   vim.wo[lazygit_win].winhighlight = "NormalFloat:Normal,FloatBorder:FloatBorder"
@@ -47,12 +39,11 @@ local function open_lazygit()
     local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
 
     local bottom_bar = lines[#lines] or ""
-    if bottom_bar:find("Confirm") or bottom_bar:find("Submit") then
+    if bottom_bar:find("Confirm") or bottom_bar:find("Submit") or bottom_bar:find("Execute") then
       return ":"
     end
 
     for _, line in ipairs(lines) do
-      -- When Lazygit's commit box (or any text input popup) is open, send literal ":"
       if line:find("Commit message") or line:find("Commit summary") or line:find("New branch name") then
         return ":"
       end
@@ -74,21 +65,51 @@ local function open_lazygit()
 
   vim.fn.termopen("lazygit", {
     on_exit = function()
-      if is_cli_launch then
-        -- Exit Neovim completely when launched via `nvim +Lazygit`
+      if lazygit_win and vim.api.nvim_win_is_valid(lazygit_win) then
+        vim.api.nvim_win_close(lazygit_win, true)
+        lazygit_win = nil
+      end
+      if vim.api.nvim_buf_is_valid(buf) then
+        vim.api.nvim_buf_delete(buf, { force = true })
+      end
+
+      -- Check the active buffer after closing Lazygit
+      local cur_buf = vim.api.nvim_get_current_buf()
+      local is_empty = vim.api.nvim_buf_get_name(cur_buf) == ""
+        and vim.api.nvim_buf_line_count(cur_buf) == 1
+        and vim.api.nvim_buf_get_lines(cur_buf, 0, 1, false)[1] == ""
+        and not vim.bo[cur_buf].modified
+
+      if is_empty and #vim.api.nvim_list_wins() == 1 then
         vim.cmd("qa!")
-      else
-        if vim.api.nvim_win_is_valid(win) then
-          vim.api.nvim_win_close(win, true)
-        end
-        if vim.api.nvim_buf_is_valid(buf) then
-          vim.api.nvim_buf_delete(buf, { force = true })
-        end
       end
     end,
   })
 
   vim.cmd("startinsert")
+end
+
+--[[
+This require lazygit configuration:
+
+```
+os:
+  editPreset: ""
+  edit: '[ -z "$NVIM" ] && (nvim -- {{filename}}) || nvim --server "$NVIM" --remote-expr "v:lua.close_lazygit_and_edit(''{{filename}}'', '''')"'
+  editAtLine: '[ -z "$NVIM" ] && (nvim +{{line}} -- {{filename}}) || nvim --server "$NVIM" --remote-expr "v:lua.close_lazygit_and_edit(''{{filename}}'', ''{{line}}'')"'
+```
+]]--
+_G.close_lazygit_and_edit = function(file, line)
+  if lazygit_win and vim.api.nvim_win_is_valid(lazygit_win) then
+    vim.api.nvim_win_close(lazygit_win, true)
+    lazygit_win = nil
+  end
+  vim.cmd("edit " .. vim.fn.fnameescape(file))
+  vim.cmd("filetype detect")
+  vim.cmd("doautocmd BufReadPost")
+  if line and line ~= "" then
+    vim.cmd(tostring(line))
+  end
 end
 
 vim.api.nvim_create_user_command("Lazygit", open_lazygit, {
