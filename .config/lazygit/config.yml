@@ -14,7 +14,7 @@ customCommands:
     context: 'global'
     description: Pull (Rebase)
     key: P
-  - command: 'git commit -m "{{ .Form.Type }}{{if .Form.Scopes}}({{ .Form.Scopes }}){{end}}{{if eq .Form.Breaking `yes`}}!{{end}}: {{ .Form.Description }}"'
+  - command: 'git commit -m "{{ .Form.Type }}{{if .Form.Scopes}}({{ .Form.Scopes }}){{end}}{{if eq .Form.Breaking `yes`}}!{{end}}: {{ .Form.Summary }}"'
     context: files
     description: Commit with commitizen
     key: C
@@ -57,11 +57,12 @@ customCommands:
         title: Select the type of change you are committing.
         type: menu
       - key: Scopes
-        title: Enter the scope(s) of this change.
+        title: Enter the scope(s) of this change (Optional).
         type: input
-      - key: Description
-        title: Enter the short description of the change.
+      - key: Summary
+        title: Enter the summary of the change.
         type: input
+      # TODO: Add prompt for description when lazygit devs finally added multiline textbox
       - key: Breaking
         options:
           - description: This change does not introduce a breaking change.
@@ -72,6 +73,6 @@ customCommands:
             value: 'yes'
         title: Is this a breaking change?
         type: menu
-      - body: '{{ .Form.Type }}{{if .Form.Scopes}}({{ .Form.Scopes }}){{end}}{{if eq .Form.Breaking `yes`}}!{{end}}: {{ .Form.Description }}'
+      - body: '{{ .Form.Type }}{{if .Form.Scopes}}({{ .Form.Scopes }}){{end}}{{if eq .Form.Breaking `yes`}}!{{end}}: {{ .Form.Summary }}'
         title: Is the commit message correct?
         type: confirm
