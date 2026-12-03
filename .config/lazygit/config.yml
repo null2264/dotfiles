@@ -1,0 +1,8 @@
+keybinding:
+  universal:
+    executeShellCommand: '<disabled>'
+
+os:
+  editPreset: ""
+  edit: '[ -z "$NVIM" ] && (nvim -- {{filename}}) || nvim --server "$NVIM" --remote-expr "v:lua.close_lazygit_and_edit(''{{filename}}'', '''')"'
+  editAtLine: '[ -z "$NVIM" ] && (nvim +{{line}} -- {{filename}}) || nvim --server "$NVIM" --remote-expr "v:lua.close_lazygit_and_edit(''{{filename}}'', ''{{line}}'')"'
