@@ -5,4 +5,6 @@ require("null.plug")
 -- vim_nix
 require("null.nix")  -- n*x specific stuff
 
-require("null.lazygit")
+if vim.fn.executable("lazygit") == 1 then
+    require("null.lazygit")
+end
